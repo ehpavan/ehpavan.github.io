@@ -11,8 +11,8 @@ The site is plain HTML, CSS and JavaScript. There is no framework and no runtime
 - **Type:** Fraunces (display), Space Grotesk (body), JetBrains Mono (labels and code).
 - **Favicon:** the hooded-avatar mark from the original profile is used as the favicon only. It is not displayed in the page UI. `assets/img/logo-512.png` is the master copy for regenerating the favicon sizes.
 - **Modes:** ink (default) and paper, persisted in `localStorage`.
-- **Interaction:** ⌘K / Ctrl+K command palette, filterable writing index, reading progress, sticky table of contents, code copy, mobile navigation, reduced-motion support.
-- **Motion:** staggered reveals, a one-time terminal scan, section underline draw, card lift, and a smoother filter transition. All of it is disabled under `prefers-reduced-motion`.
+- **Interaction:** ⌘K / Ctrl+K command palette, filterable writing index, reading progress, sticky table of contents, code copy, mobile navigation, and a Motion toggle.
+- **Motion:** staggered reveals, a terminal red flash and scanline, header shrink, hero parallax, section line draws, and work-row underline draws. A header Motion toggle (default on) turns all motion off and remembers the choice.
 
 ## Structure
 

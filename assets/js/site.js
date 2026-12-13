@@ -7,7 +7,7 @@
   "use strict";
 
   const root = document.documentElement;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let reduceMotion = root.dataset.motion === "off";
   const canHover = window.matchMedia("(hover: hover)").matches;
 
   /* ------------------------------------------------------------------------
@@ -128,6 +128,47 @@
       sections.forEach((section) => sectionObserver.observe(section));
     }
   }
+
+  /* ------------------------------------------------------------------------
+     Motion toggle (defaults to on, stored locally)
+     ------------------------------------------------------------------------ */
+
+  const motionToggle = document.querySelector("[data-motion-toggle]");
+
+  const setMotion = (on) => {
+    root.dataset.motion = on ? "on" : "off";
+    reduceMotion = !on;
+
+    if (motionToggle) {
+      motionToggle.setAttribute("aria-pressed", String(on));
+      motionToggle.setAttribute(
+        "aria-label",
+        on ? "Turn animations off" : "Turn animations on",
+      );
+      motionToggle.setAttribute("title", on ? "Animations on" : "Animations off");
+    }
+  };
+
+  setMotion(root.dataset.motion !== "off");
+
+  motionToggle?.addEventListener("click", () => {
+    const next = root.dataset.motion === "off";
+    setMotion(next);
+
+    try {
+      localStorage.setItem("eh-motion", next ? "on" : "off");
+    } catch {
+      /* storage is optional */
+    }
+
+    if (next) {
+      revealItems.forEach((item) => {
+        if (!item.hidden && item.getBoundingClientRect().top < window.innerHeight) {
+          item.classList.add("is-visible");
+        }
+      });
+    }
+  });
 
   /* ------------------------------------------------------------------------
      Sticky header state + subtle hero parallax

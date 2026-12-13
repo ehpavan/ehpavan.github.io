@@ -449,6 +449,11 @@ em {
   height: 17px;
 }
 
+.motion-toggle[aria-pressed="false"] {
+  color: var(--paper-mute);
+  opacity: 0.55;
+}
+
 .command-key {
   font-family: var(--font-mono);
   font-size: 0.62rem;
@@ -3821,61 +3826,59 @@ em {
    Motion preferences
    -------------------------------------------------------------------------- */
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+html[data-motion="off"] {
+  scroll-behavior: auto;
+}
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
 
-  .js .reveal,
-  .term-reveal {
-    opacity: 1;
-    transform: none !important;
-    animation: none !important;
-    transition-delay: 0s !important;
-  }
+html[data-motion="off"] .reveal,
+html[data-motion="off"] .term-reveal {
+  opacity: 1;
+  transform: none !important;
+  animation: none !important;
+  transition-delay: 0s !important;
+}
 
-  .hero-eyebrow,
-  .hero-title,
-  .hero-dek,
-  .hero-actions,
-  .hero-tags,
-  .hero .terminal,
-  .hero::before,
-  .terminal::before,
-  .terminal-title,
-  .mobile-nav:not([hidden]),
-  .command[open] {
-    animation: none !important;
-  }
+html[data-motion="off"] .hero-eyebrow,
+html[data-motion="off"] .hero-title,
+html[data-motion="off"] .hero-dek,
+html[data-motion="off"] .hero-actions,
+html[data-motion="off"] .hero-tags,
+html[data-motion="off"] .hero .terminal,
+html[data-motion="off"] .hero::before,
+html[data-motion="off"] .terminal::before,
+html[data-motion="off"] .terminal-title,
+html[data-motion="off"] .mobile-nav:not([hidden]),
+html[data-motion="off"] .command[open] {
+  animation: none !important;
+}
 
-  .section-title em::after {
-    transform: scaleX(1);
-    transition: none !important;
-  }
+html[data-motion="off"] .section-title em::after {
+  transform: scaleX(1);
+  transition: none !important;
+}
 
-  .error-code,
-  .error-copy .eyebrow,
-  .error-title,
-  .error-dek,
-  .error-actions,
-  .error-side {
-    animation: none !important;
-  }
+html[data-motion="off"] .error-code,
+html[data-motion="off"] .error-copy .eyebrow,
+html[data-motion="off"] .error-title,
+html[data-motion="off"] .error-dek,
+html[data-motion="off"] .error-actions,
+html[data-motion="off"] .error-side {
+  animation: none !important;
+}
 
-  .error-code::before,
-  .error-code::after {
-    display: none;
-  }
+html[data-motion="off"] .error-code::before,
+html[data-motion="off"] .error-code::after {
+  display: none;
+}
 
-  .caret {
-    animation: none;
-  }
+html[data-motion="off"] .caret {
+  animation: none;
 }
