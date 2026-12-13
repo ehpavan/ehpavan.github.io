@@ -1,10 +1,20 @@
-# IIS Filename Enum (CTF): From Source Disclosure to File Upload RCE 
+---
+title: "IIS Filename Enum (CTF): From Source Disclosure to File Upload RCE"
+slug: "iis-filename-enum-to-rce"
+date: "2026-02-03"
+category: "CTF"
+tags: ["iis", "shortnames", "file upload", "rce", "ctf"]
+excerpt: "An IIS shortname leak exposed a backup ZIP, the backup exposed credentials, and an unsanitized output path turned a file converter into a shell. A lesson in chaining small mistakes."
+featured: false
+shortTitle: "IIS shortnames to RCE"
+---
+
 ## TL;DR
 This [CTF](https://app.hackinghub.io/hubs/iis-filename-enum) demonstrates how IIS filename enumeration can be abused to uncover archived source code, leading to credential disclosure and full Remote Code Execution (RCE). By enumerating IIS shortnames, sensitive application files were identified and extracted, revealing internal API logic and hardcoded credentials. Chaining this with an insecure file upload and unsafe command execution resulted in complete server compromise.
 
-# Initial Recon
+## Initial Recon
 The application had Documentation UI stating the API documentaion's however to keep note that the website i.e ctf.com doesn't by default have IIS runnning by default But a ngnix server. they alreaded provided Shortscan Raw results:
-```
+```text
 Running: Microsoft-IIS/10.0 (ASP.NET v4.0.30319)
 Vulnerable: Yes!
 ════════════════════════════════════════════════════════════════════════════════
@@ -29,7 +39,7 @@ INTERN~1.XLS         INTERN?.XLS?
 Well my attention caught into zip file(API202?.zip) , as the ZIP file contain whole file compressed, but it says API202~.zip we need to fuzz after 202 by looking at this we can either decide it as alphanumerical or just Years so the years must be from 2020-2026 right, By gathering bunch of common keywords and wordlist i used minimal one i.e says 150 lines so our final assumption is that go through each year i.e 2020-2026 then append an keywor from our wordlits (eg: -source, internal, proxy). then i run the ffuf to discover if there any file exists I used the command `ffuf -u ctf.com/api2020FUZZ.zip -w wordlists.txt` then i incremented the number from 2020-2026 then i finally got hit, it was the year 2025 with backup keyword so final url is `https://ctf.com/api2025backup.zip` 
 
 <div style="max-width:900px;margin:28px auto;text-align:center;">
-  <img src="images/ffuf.png"
+  <img src="/assets/blog/iis-ffuf.png"
        alt=""
        style="width:100%;max-width:900px;height:auto;display:block;margin:0 auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.08);background:#f6f6f6;object-fit:contain;"
        loading="lazy" decoding="async" width="1200" height="675">
@@ -39,9 +49,9 @@ Well my attention caught into zip file(API202?.zip) , as the ZIP file contain wh
 
 Then i downloaded the Source code via curl with ``curl https://ctf.com/api2025backup.zip -o source-code.zip`` and unziped the file with `unzip source-code.zip`, upon extracting it have some files like README.md, requirements, __MACos. But my attention caught into app.py at first glance it is complete UI then at the beginning of the .py file it was found an hardcoded username and password, then since code is long and i am not code reviewer i parsed the full code to chatgpt. it was explained the entire code and then after some dangling it was found application indeed need `Authorization: Bearer <Token>` then concluded the code actually was base64 of username and password in host format i.e  (**username:password**) then we got the final Token i.e `Authorization: Bearer YXBpX3NlcjpUcnlVcnNlbGYh` using match and replace we got an authenticated access.
 
-# Getting RCE via File Upload 
+## Getting RCE via File Upload 
 The initial look at API documentation revealed two crucial endpoint a file upload functionalities(any file), and file converter path, i quickly prepared myself and uploaded a file using this command 
-```
+```bash
 curl -X POST \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -F "file=@document.pdf" \
@@ -49,7 +59,7 @@ curl -X POST \
 ```
 the app returned 
 <div style="max-width:900px;margin:28px auto;text-align:center;">
-  <img src="images/upload.png"
+  <img src="/assets/blog/iis-upload.png"
        alt=""
        style="width:100%;max-width:900px;height:auto;display:block;margin:0 auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.08);background:#f6f6f6;object-fit:contain;"
        loading="lazy" decoding="async" width="1200" height="675">
@@ -58,7 +68,7 @@ the app returned
 </div>
 
 Then i used the file type convertor API to change the uploaded file format it requires two crucial parameters 1. file_id, 2. output_format, then i request this app with POST request via Burp suite, then it shows an error/debug message stating ``File Converted to <output_format>`` this made me feel the output_format paramter or field is direcrly incorportated into json then i fastly took a look at the source code then found this little pookie sitting there :
-```
+```python
   # Generate output filename
     base_name = os.path.splitext(filename)[0]
     output_filename = f"{base_name}_converted.{output_format}"
@@ -66,7 +76,7 @@ Then i used the file type convertor API to change the uploaded file format it re
 ```
 Did you see that field/parameter output_format was directly incorported into OS library without any sanitization and it was user controlled json too, then i quickly crafted an request like this and run simple whoami command by using operators to escape from execution line it was request made with post method:
 
-```
+```json
 {
 "filepath": "&whoami",
 "file_id":   "9efa8e33-8d5b-4ed5-9560-7914416461a9",
@@ -76,7 +86,7 @@ Did you see that field/parameter output_format was directly incorported into OS 
 and it returned
 
 <div style="max-width:900px;margin:28px auto;text-align:center;">
-  <img src="images/cmd-exec.png"
+  <img src="/assets/blog/iis-cmd-exec.png"
        alt="Injected email showing malicious form"
        style="width:100%;max-width:900px;height:auto;display:block;margin:0 auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.08);background:#f6f6f6;object-fit:contain;"
        loading="lazy" decoding="async" width="1200" height="675">
@@ -88,7 +98,7 @@ did you see that it literally execute the whoami command.
 and our main goal is to find flag then i quickly run the ls command there it is flag.txt sitting righ there. and finally it flag was retrieved and challenge solve.
 
 <div style="max-width:900px;margin:28px auto;text-align:center;">
-  <img src="images/flag.png"
+  <img src="/assets/blog/iis-flag.png"
        alt="Injected email showing malicious form"
        style="width:100%;max-width:900px;height:auto;display:block;margin:0 auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.08);background:#f6f6f6;object-fit:contain;"
        loading="lazy" decoding="async" width="1200" height="675">
@@ -99,11 +109,3 @@ and our main goal is to find flag then i quickly run the ls command there it is 
 
 ## Conclusion
 This CTF provided a real-world learning experience designed by Ben (@nahamsec). It was both insightful and challenging, demonstrating how a seemingly simple IIS misconfiguration can be chained into a high-impact Remote Code Execution (RCE). More importantly, the challenge highlighted the importance of vulnerability chaining—showing how multiple low-severity issues, when combined, can lead to critical security impact.
-
-## Connect With Me
-
-🐦 **X (Twitter)**: @eh_pavan
-
-🌐 **Website**: https://ehpavan.github.io
-
-💻 **GitHub**: https://github.com/ehpavan

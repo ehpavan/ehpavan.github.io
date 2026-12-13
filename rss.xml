@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Pavan — Blog</title>
+    <link>https://ehpavan.github.io/blogs/</link>
+    <description>Blog posts from bug bounty hunts, CTFs and accidental discoveries.</description>
+    <language>en</language>
+    <lastBuildDate>Sun, 13 Dec 2026 07:51:08 GMT</lastBuildDate>
+    <atom:link href="https://ehpavan.github.io/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>How a Simple ?text= Parameter Led to 1-Click Data Exfiltration</title>
+      <link>https://ehpavan.github.io/blogs/one-click-ai-data-exfiltration/</link>
+      <guid>https://ehpavan.github.io/blogs/one-click-ai-data-exfiltration/</guid>
+      <pubDate>Tue, 16 Jun 2026 12:00:00 GMT</pubDate>
+      <category>AI security</category>
+      <description>A GET parameter executed prompts, markdown rendered images, and the model could read its own memory. Chaining those three things produced my first AI bounty.</description>
+    </item>
+    <item>
+      <title>IIS Filename Enum (CTF): From Source Disclosure to File Upload RCE</title>
+      <link>https://ehpavan.github.io/blogs/iis-filename-enum-to-rce/</link>
+      <guid>https://ehpavan.github.io/blogs/iis-filename-enum-to-rce/</guid>
+      <pubDate>Tue, 03 Feb 2026 12:00:00 GMT</pubDate>
+      <category>CTF</category>
+      <description>An IIS shortname leak exposed a backup ZIP, the backup exposed credentials, and an unsanitized output path turned a file converter into a shell. A lesson in chaining small mistakes.</description>
+    </item>
+    <item>
+      <title>How I Escalated a Simple Email HTML Injection from P4 to P3</title>
+      <link>https://ehpavan.github.io/blogs/email-html-injection-p4-to-p3/</link>
+      <guid>https://ehpavan.github.io/blogs/email-html-injection-p4-to-p3/</guid>
+      <pubDate>Mon, 27 Oct 2025 12:00:00 GMT</pubDate>
+      <category>Bug bounty</category>
+      <description>A notification email reflected raw HTML. Finding it was the easy part. Escalating it from a P4 to a P3 meant proving what an attacker could actually do with it.</description>
+    </item>
+  </channel>
+</rss>

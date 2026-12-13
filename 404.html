@@ -1,179 +1,85 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-theme="ink">
 <head>
-<meta charset="UTF-8">
-<title>Error 404</title>
-
-<style>
-@import url(https://fonts.googleapis.com/css?family=Gilda+Display);
-
-/* ===== BASE ===== */
-
-html {
-  background-color:black;
-  color:white;
-  overflow:hidden;
-  height:100%;
-  user-select:none;
-  font-size:medium;
-}
-
-body{
-  margin:0;
-}
-
-/* ===== MAIN CONTAINER ===== */
-
-.error {
-  font-family:'Gilda Display', serif;
-  width:100%;
-  height:120px;
-  margin:auto;
-  position:absolute;
-  top:0;
-  bottom:0;
-  left:0;
-  right:0;
-  text-align:center;
-  animation:noise-3 1s linear infinite;
-}
-
-/* ===== GLITCH TEXT ===== */
-
-body:after,
-body:before{
-  content:'error 404';
-  font-family:monospace;
-  font-size:100px;
-  position:absolute;
-  top:25%;
-  left:0;
-  right:0;
-  text-align:center;
-  opacity:0;
-  color:white;
-}
-
-body:after{
-  animation:noise-1 .2s linear infinite;
-}
-
-body:before{
-  animation:noise-2 .2s linear infinite;
-}
-
-/* ===== INFO TEXT ===== */
-
-.info{
-  position:absolute;
-  top:280px;
-  left:0;
-  right:0;
-  text-align:center;
-  animation:noise-3 1s linear infinite;
-}
-
-.info:before,
-.info:after{
-  content:'file not found';
-  font-family:monospace;
-  font-size:60px;
-  position:absolute;
-  left:0;
-  right:0;
-  text-align:center;
-  opacity:0;
-}
-
-.info:before{
-  animation:noise-2 .2s linear infinite;
-}
-
-.info:after{
-  animation:noise-1 .2s linear infinite;
-}
-
-/* ===== CODE BLOCK ===== */
-
-.wrap{
-  position:absolute;
-  top:30%;
-  left:50%;
-  transform:translate(-50%,-50%);
-}
-
-code{color:white;}
-
-.blue{color:#48beef;}
-.comment{color:#7f8c8d;}
-.orange{color:#f39c12;}
-.green{color:#33cc33;}
-
-/* ===== HOME BUTTON ===== */
-
-.home{
-  color:orange;
-  font-family:monospace;
-  text-decoration:none;
-  display:block;
-  margin-top:40px;
-}
-
-/* ===== ANIMATIONS ===== */
-
-@keyframes noise-1 {
-  0%,20%,40%,60%,70%,90%{opacity:0;}
-  10%{opacity:.1;}
-  50%{opacity:.5;left:-6px;}
-  80%{opacity:.3;}
-  100%{opacity:.6;left:2px;}
-}
-
-@keyframes noise-2 {
-  0%,20%,40%,60%,70%,90%{opacity:0;}
-  10%{opacity:.1;}
-  50%{opacity:.5;left:6px;}
-  80%{opacity:.3;}
-  100%{opacity:.6;left:-2px;}
-}
-
-@keyframes noise-3 {
-  0%,3%,5%,42%,44%,100%{transform:scaleY(1);}
-  4.3%{transform:scaleY(4);}
-  43%{transform:scaleX(10) rotate(60deg);}
-}
-
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — Pavan (eh_pavan)</title>
+  <meta name="description" content="404. This route doesn't resolve.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0A0A0B">
+  <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("eh-theme");
+        if (t === "paper" || t === "ink") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
 </head>
-
-<body>
-
-<div class="error">
-<div class="wrap">
-<div class="404">
-
-<pre><code>
-<span class="green">&lt;!</span><span>DOCTYPE html</span><span class="green">&gt;</span>
-<span class="orange">&lt;html&gt;</span>
-
-    ERROR 404!
-    FILE NOT FOUND!
-
-<span class="comment">&lt;!--
-The file you are looking for,
-is not where you think it is.
---&gt;</span>
-
-<span class="orange">&lt;/html&gt;</span>
-</code></pre>
-
-<a class="home" href="/">← return home</a>
-
-</div>
-</div>
-
-<div class="info"></div>
-</div>
-
+<body class="page-error">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="error-shell">
+    <header class="error-top">
+      <a class="brand" href="/" aria-label="Pavan — home">
+        <span class="brand-bracket" aria-hidden="true">[</span><span class="brand-name">eh<span class="brand-underscore">_</span>pavan</span><span class="brand-bracket" aria-hidden="true">]</span>
+      </a>
+      <a class="error-back" href="/"><span aria-hidden="true">←</span> Back home</a>
+    </header>
+    <main id="main" class="error-main">
+      <section class="error-copy">
+        <p class="eyebrow"><span class="eyebrow-index">404</span> Route not found</p>
+        <div class="error-code-wrap"><span class="error-code" data-text="404">404</span></div>
+        <h1 class="error-title">This route <em>doesn't resolve.</em></h1>
+        <p class="error-dek">The URL you followed isn't here. It may have moved when I rebuilt the site.</p>
+        <div class="error-actions">
+          <a class="btn btn-primary" href="/">Return home <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="/blogs/">Read the blog <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </section>
+      <aside class="error-side">
+        <div class="terminal error-terminal">
+          <div class="terminal-bar">
+            <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="terminal-title">eh_pavan@localhost</span>
+            <span class="terminal-mode">zsh</span>
+          </div>
+          <div class="terminal-body">
+            <div class="term-line"><span class="prompt">$</span> <span class="cmd">curl -I https://ehpavan.github.io/this-page</span></div>
+            <div class="term-out">HTTP/2 404</div>
+            <div class="term-line"><span class="prompt">$</span> <span class="cmd">find / -name "the-page-you-wanted"</span></div>
+            <div class="term-out">find: no such file or directory</div>
+            <div class="term-line"><span class="prompt">$</span> <span class="cmd">cd /home</span><span class="caret" aria-hidden="true"></span></div>
+          </div>
+          <div class="terminal-foot"><span>STATUS</span><span class="term-status"><i></i> not found</span></div>
+        </div>
+        <p class="error-hint">The site is still here. Just not this route.</p>
+      </aside>
+    </main>
+    <footer class="error-foot">
+      <span>© 2026 Pavan</span>
+      <span>404 / no route</span>
+    </footer>
+  </div>
+  <script>
+  (function () {
+    var map = {"how-a-simple-text-parameter-led-to-1-click-data-exfiltration-my-first-ai-bug.md":"/blogs/one-click-ai-data-exfiltration/","how-i-escalated-a-simple-email-html-injection-from-p4-to-p3.md":"/blogs/email-html-injection-p4-to-p3/","iis-filename-enum-ctf-source-disclosure-to-file-upload-rce.md":"/blogs/iis-filename-enum-to-rce/","one-click-ai-data-exfiltration.md":"/blogs/one-click-ai-data-exfiltration/","email-html-injection-p4-to-p3.md":"/blogs/email-html-injection-p4-to-p3/","iis-filename-enum-to-rce.md":"/blogs/iis-filename-enum-to-rce/"};
+    var file = new URLSearchParams(location.search).get("file") || "";
+    if (map[file]) return location.replace(map[file]);
+    var match = decodeURIComponent(location.pathname).match(/\/blogs\/([^/]+\.md)$/);
+    if (match && map[match[1]]) return location.replace(map[match[1]]);
+    if (location.pathname.replace(/\/$/, "") === "/blogs/blog.html") {
+      return location.replace("/blogs/");
+    }
+  })();
+  </script>
 </body>
 </html>

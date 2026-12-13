@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    background: #0a0a0b;
+    color: #f1ece2;
+    font-family: "Space Grotesk", sans-serif;
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(241, 236, 226, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(241, 236, 226, 0.08) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 82%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 82%);
+  }
+  .glow {
+    position: absolute;
+    right: -120px;
+    top: -160px;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 90, 54, 0.24), transparent 68%);
+  }
+  .wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 54px 64px;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 21px;
+    letter-spacing: -0.04em;
+  }
+  .brand-caret {
+    color: #ff5a36;
+    font-size: 25px;
+    line-height: 1;
+  }
+  .kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #8d877d;
+  }
+  h1 {
+    max-width: 990px;
+    margin-top: 40px;
+    font-family: "Fraunces", serif;
+    font-weight: 400;
+    font-size: 76px;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+  }
+  h1 em { color: #ff5a36; font-style: italic; }
+  .sub {
+    max-width: 780px;
+    margin-top: 24px;
+    font-size: 23px;
+    line-height: 1.5;
+    color: #aaa49a;
+  }
+  .sub strong { color: #f1ece2; font-weight: 600; }
+  .foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8d877d;
+  }
+  .foot b { color: #f1ece2; font-weight: 500; }
+  .url { color: #d7ff5f; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><span class="brand-caret">&gt;</span>eh_pavan</div>
+      <div class="kicker">security research / bug bounty</div>
+    </div>
+    <h1>I'm Pavan. <em>I find the bugs that slip through.</em></h1>
+    <p class="sub"><strong>17, from India.</strong> Bug bounty across web, mobile and APIs. Learning AI and cloud security. The good ones end up in the write-ups.</p>
+    <div class="foot">
+      <span><b>ehpavan.github.io</b> · field notes &amp; tools</span>
+      <span class="url">hackerone · bugcrowd · intigriti</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IIS Filename Enum (CTF): From Source Disclosure to File Upload RCE — Pavan (eh_pavan)</title>
+  <meta name="description" content="An IIS shortname leak exposed a backup ZIP, the backup exposed credentials, and an unsanitized output path turned a file converter into a shell. A lesson in chaining small mistakes.">
+  <link rel="canonical" href="https://ehpavan.github.io/blogs/iis-filename-enum-to-rce/">
+  <meta name="theme-color" content="#0A0A0B">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Pavan (eh_pavan)">
+  <meta property="og:title" content="IIS Filename Enum (CTF): From Source Disclosure to File Upload RCE — Pavan (eh_pavan)">
+  <meta property="og:description" content="An IIS shortname leak exposed a backup ZIP, the backup exposed credentials, and an unsanitized output path turned a file converter into a shell. A lesson in chaining small mistakes.">
+  <meta property="og:url" content="https://ehpavan.github.io/blogs/iis-filename-enum-to-rce/">
+  <meta property="og:image" content="https://ehpavan.github.io/assets/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="IIS Filename Enum (CTF): From Source Disclosure to File Upload RCE — Pavan (eh_pavan)">
+  <meta name="twitter:description" content="An IIS shortname leak exposed a backup ZIP, the backup exposed credentials, and an unsanitized output path turned a file converter into a shell. A lesson in chaining small mistakes.">
+  <meta name="twitter:image" content="https://ehpavan.github.io/assets/img/og.png">
+  <meta name="twitter:creator" content="@eh_pavan">
+  <link rel="icon" href="/assets/img/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="alternate" type="application/rss+xml" title="Pavan — Blog" href="/rss.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var t = localStorage.getItem("eh-theme");
+        if (t === "paper" || t === "ink") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"IIS Filename Enum (CTF): From Source Disclosure to File Upload RCE","description":"An IIS shortname leak exposed a backup ZIP, the backup exposed credentials, and an unsanitized output path turned a file converter into a shell. A lesson in chaining small mistakes.","datePublished":"2026-02-03T12:00:00.000Z","dateModified":"2026-02-03T12:00:00.000Z","url":"https://ehpavan.github.io/blogs/iis-filename-enum-to-rce/","mainEntityOfPage":"https://ehpavan.github.io/blogs/iis-filename-enum-to-rce/","author":{"@type":"Person","name":"Pavan","alternateName":"eh_pavan","url":"https://ehpavan.github.io"},"publisher":{"@type":"Person","name":"Pavan","alternateName":"eh_pavan","url":"https://ehpavan.github.io"},"keywords":"iis, shortnames, file upload, rce, ctf","articleSection":"CTF"}</script>
+</head>
+<body id="top" class="page-post">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
+  
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="/" aria-label="Pavan — home">
+      <span class="brand-bracket" aria-hidden="true">[</span><span class="brand-name">eh<span class="brand-underscore">_</span>pavan</span><span class="brand-bracket" aria-hidden="true">]</span>
+    </a>
+    <nav class="primary-nav" aria-label="Main"><a href="/about/">About</a><a href="/blogs/" aria-current="page">Blog</a><a href="/projects/">Work</a><a href="/#contact">Contact</a></nav>
+    <div class="header-tools">
+      <span class="status-pill" title="Current status"><span class="status-dot" aria-hidden="true"></span> Open to collabs</span>
+      <button class="icon-btn command-trigger" type="button" data-command-open aria-label="Search the site" title="Search (⌘K)"><span class="command-key">⌘K</span></button>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu"><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+    <nav aria-label="Mobile"><a href="/about/"><span>About</span><span class="mobile-index">01</span></a><a href="/blogs/" aria-current="page"><span>Blog</span><span class="mobile-index">02</span></a><a href="/projects/"><span>Work</span><span class="mobile-index">03</span></a><a href="/#contact"><span>Contact</span><span class="mobile-index">04</span></a></nav>
+    <p class="mobile-meta">Security research · Bug bounty<br>India · UTC+05:30</p>
+  </div>
+</header>
+  <main id="main">
+<article class="post">
+  <header class="post-header">
+    <div class="shell post-header-inner">
+      <a class="back-link" href="/blogs/"><span aria-hidden="true">←</span> All posts</a>
+      <div class="post-meta">
+        <span class="note-cat">CTF</span>
+        <time datetime="2026-02-03">3 Feb 2026</time>
+      </div>
+      <h1 class="post-title">IIS Filename Enum (CTF): From Source Disclosure to File Upload RCE</h1>
+      <p class="post-dek">An IIS shortname leak exposed a backup ZIP, the backup exposed credentials, and an unsanitized output path turned a file converter into a shell. A lesson in chaining small mistakes.</p>
+      <div class="post-byline">
+        <span class="byline-avatar" aria-hidden="true">P</span>
+        <span class="byline-name">Pavan <span class="muted">/ eh_pavan</span></span>
+        <span class="byline-sep" aria-hidden="true"></span>
+        <span class="muted">Security researcher</span>
+      </div>
+    </div>
+  </header>
+  <div class="shell post-layout">
+    <aside class="post-toc">
+      <p class="side-label">On this page</p>
+      <nav class="toc-nav" aria-label="On this page"><a class="toc-link toc-h2" href="#tl-dr" data-toc-link="tl-dr">TL;DR</a><a class="toc-link toc-h2" href="#initial-recon" data-toc-link="initial-recon">Initial Recon</a><a class="toc-link toc-h2" href="#getting-rce-via-file-upload" data-toc-link="getting-rce-via-file-upload">Getting RCE via File Upload</a><a class="toc-link toc-h2" href="#conclusion" data-toc-link="conclusion">Conclusion</a></nav>
+      <a class="toc-back" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </aside>
+    <details class="mobile-toc">
+        <summary>On this page <span>4 sections</span></summary>
+        <nav aria-label="On this page"><a class="toc-link toc-h2" href="#tl-dr" data-toc-link="tl-dr">TL;DR</a><a class="toc-link toc-h2" href="#initial-recon" data-toc-link="initial-recon">Initial Recon</a><a class="toc-link toc-h2" href="#getting-rce-via-file-upload" data-toc-link="getting-rce-via-file-upload">Getting RCE via File Upload</a><a class="toc-link toc-h2" href="#conclusion" data-toc-link="conclusion">Conclusion</a></nav>
+      </details>
+    <div class="post-content" data-post-content>
+      <h2 id="tl-dr">TL;DR<a class="heading-anchor" href="#tl-dr" aria-hidden="true">#</a></h2>
+<p>This <a href="https://app.hackinghub.io/hubs/iis-filename-enum" target="_blank" rel="noopener noreferrer">CTF</a> demonstrates how IIS filename enumeration can be abused to uncover archived source code, leading to credential disclosure and full Remote Code Execution (RCE). By enumerating IIS shortnames, sensitive application files were identified and extracted, revealing internal API logic and hardcoded credentials. Chaining this with an insecure file upload and unsafe command execution resulted in complete server compromise.</p>
+<h2 id="initial-recon">Initial Recon<a class="heading-anchor" href="#initial-recon" aria-hidden="true">#</a></h2>
+<p>The application had Documentation UI stating the API documentaion&#39;s however to keep note that the website i.e ctf.com doesn&#39;t by default have IIS runnning by default But a ngnix server. they alreaded provided Shortscan Raw results:</p>
+<pre><code class="language-text">Running: Microsoft-IIS/10.0 (ASP.NET v4.0.30319)
+Vulnerable: Yes!
+════════════════════════════════════════════════════════════════════════════════
+REQUIR~1.TXT         REQUIR?.TXT? 
+SECRET~1             SECRET?    
+USERPA~1.CSV         USERPA?.CSV? 
+APICRE~1.CON         APICRE?.CON? 
+API202~1.ZIP         API-SO?.ZIP? 
+INDEX~1.HTM          INDEX.HTM?          INDEX.HTML
+DATABA~1.XML         DATABA?.XML? 
+BACKUP~1.SQL         BACKUP?.SQL? 
+HIDDEN~1             HIDDEN?    
+SECRET~1.TXT         SECRET?.TXT? 
+ASPNET~1             ASPNET?             ASPNET_CLIENT
+PRIVAT~1             PRIVAT?    
+PRIVAT~1.DOC         PRIVAT?.DOC? 
+ADMINI~1.ASP         ADMINI?.ASP? 
+INTERN~1             INTERN?    
+TEMPLA~1             TEMPLA?             TEMPLATES
+INTERN~1.XLS         INTERN?.XLS? 
+</code></pre>
+<p>Well my attention caught into zip file(API202?.zip) , as the ZIP file contain whole file compressed, but it says API202~.zip we need to fuzz after 202 by looking at this we can either decide it as alphanumerical or just Years so the years must be from 2020-2026 right, By gathering bunch of common keywords and wordlist i used minimal one i.e says 150 lines so our final assumption is that go through each year i.e 2020-2026 then append an keywor from our wordlits (eg: -source, internal, proxy). then i run the ffuf to discover if there any file exists I used the command <code>ffuf -u ctf.com/api2020FUZZ.zip -w wordlists.txt</code> then i incremented the number from 2020-2026 then i finally got hit, it was the year 2025 with backup keyword so final url is <code>https://ctf.com/api2025backup.zip</code> </p>
+<figure><img src="/assets/blog/iis-ffuf.png"
+       alt=""
+      
+       loading="lazy" decoding="async" width="1200" height="675"></figure>
+
+<p>Then i downloaded the Source code via curl with <code>curl https://ctf.com/api2025backup.zip -o source-code.zip</code> and unziped the file with <code>unzip source-code.zip</code>, upon extracting it have some files like README.md, requirements, __MACos. But my attention caught into app.py at first glance it is complete UI then at the beginning of the .py file it was found an hardcoded username and password, then since code is long and i am not code reviewer i parsed the full code to chatgpt. it was explained the entire code and then after some dangling it was found application indeed need <code>Authorization: Bearer &lt;Token&gt;</code> then concluded the code actually was base64 of username and password in host format i.e  (<strong>username:password</strong>) then we got the final Token i.e <code>Authorization: Bearer YXBpX3NlcjpUcnlVcnNlbGYh</code> using match and replace we got an authenticated access.</p>
+<h2 id="getting-rce-via-file-upload">Getting RCE via File Upload<a class="heading-anchor" href="#getting-rce-via-file-upload" aria-hidden="true">#</a></h2>
+<p>The initial look at API documentation revealed two crucial endpoint a file upload functionalities(any file), and file converter path, i quickly prepared myself and uploaded a file using this command </p>
+<pre><code class="language-bash">curl -X POST \
+  -H &quot;Authorization: Bearer YOUR_TOKEN&quot; \
+  -F &quot;file=@document.pdf&quot; \
+  https://ctf.com/api/files/upload
+</code></pre>
+<p>the app returned </p>
+<figure><img src="/assets/blog/iis-upload.png"
+       alt=""
+      
+       loading="lazy" decoding="async" width="1200" height="675"></figure>
+
+<p>Then i used the file type convertor API to change the uploaded file format it requires two crucial parameters 1. file_id, 2. output_format, then i request this app with POST request via Burp suite, then it shows an error/debug message stating <code>File Converted to &lt;output_format&gt;</code> this made me feel the output_format paramter or field is direcrly incorportated into json then i fastly took a look at the source code then found this little pookie sitting there :</p>
+<pre><code class="language-python">  # Generate output filename
+    base_name = os.path.splitext(filename)[0]
+    output_filename = f&quot;{base_name}_converted.{output_format}&quot;
+    output_path = os.path.join(app.config[&#39;UPLOAD_FOLDER&#39;], output_filename)
+</code></pre>
+<p>Did you see that field/parameter output_format was directly incorported into OS library without any sanitization and it was user controlled json too, then i quickly crafted an request like this and run simple whoami command by using operators to escape from execution line it was request made with post method:</p>
+<pre><code class="language-json">{
+&quot;filepath&quot;: &quot;&amp;whoami&quot;,
+&quot;file_id&quot;:   &quot;9efa8e33-8d5b-4ed5-9560-7914416461a9&quot;,
+&quot;output_format&quot;:   &quot;;whoami&quot;
+}
+</code></pre>
+<p>and it returned</p>
+<figure><img src="/assets/blog/iis-cmd-exec.png"
+       alt="Injected email showing malicious form"
+      
+       loading="lazy" decoding="async" width="1200" height="675"></figure>
+
+<p>did you see that it literally execute the whoami command.
+and our main goal is to find flag then i quickly run the ls command there it is flag.txt sitting righ there. and finally it flag was retrieved and challenge solve.</p>
+<figure><img src="/assets/blog/iis-flag.png"
+       alt="Injected email showing malicious form"
+      
+       loading="lazy" decoding="async" width="1200" height="675"><figcaption>Successfully retrieved the flag</figcaption></figure>
+
+<h2 id="conclusion">Conclusion<a class="heading-anchor" href="#conclusion" aria-hidden="true">#</a></h2>
+<p>This CTF provided a real-world learning experience designed by Ben (@nahamsec). It was both insightful and challenging, demonstrating how a seemingly simple IIS misconfiguration can be chained into a high-impact Remote Code Execution (RCE). More importantly, the challenge highlighted the importance of vulnerability chaining—showing how multiple low-severity issues, when combined, can lead to critical security impact.</p>
+
+    </div>
+  </div>
+  <div class="shell post-footer">
+    <div class="post-share">
+      <span class="side-label">Share this post</span>
+      <button class="share-btn" type="button" data-copy-link>Copy link</button>
+      <a class="share-btn" href="https://x.com/eh_pavan" target="_blank" rel="noopener noreferrer">Find me on X <span aria-hidden="true">↗</span></a>
+    </div>
+    
+<nav class="post-pagination reveal" aria-label="More posts">
+  <a class="pagination-link pagination-prev" href="/blogs/email-html-injection-p4-to-p3/"><span class="pagination-label">Previous post</span><span class="pagination-title">How I Escalated a Simple Email HTML Injection from P4 to P3</span></a>
+  <a class="pagination-link pagination-next" href="/blogs/one-click-ai-data-exfiltration/"><span class="pagination-label">Next post</span><span class="pagination-title">How a Simple ?text= Parameter Led to 1-Click Data Exfiltration</span></a>
+</nav>
+    <div class="author-card reveal">
+      <div class="author-mark" aria-hidden="true">P</div>
+      <div>
+        <p class="side-label">Written by</p>
+        <h2>Pavan <span class="muted">/ eh_pavan</span></h2>
+        <p>17, from India. Bug bounty across web, mobile and APIs, currently learning AI and cloud security. I write down what I find so the next hunt is faster.</p>
+        <div class="author-links">
+          <a href="https://github.com/ehpavan" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://x.com/eh_pavan" target="_blank" rel="noopener noreferrer">X ↗</a>
+          <a href="/about/">About ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</article></main>
+  
+<footer class="site-footer" id="contact">
+  <div class="shell footer-cta reveal">
+    <p class="eyebrow"><span class="eyebrow-index">04</span> Open channel</p>
+    <h2>Want a second pair of eyes <em>on something?</em></h2>
+    <p>I'm open to collabs and research conversations. If you want to talk about a target, a bug, or something you're learning, X is the fastest way to reach me.</p>
+    <div class="footer-actions">
+      <a class="btn btn-primary" href="https://x.com/eh_pavan" target="_blank" rel="noopener noreferrer">DM on X <span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href="https://github.com/ehpavan" target="_blank" rel="noopener noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="shell footer-links">
+    <div>
+      <p class="footer-label">Elsewhere</p>
+      <div class="footer-socials"><a href="https://github.com/ehpavan" target="_blank" rel="noopener noreferrer">GitHub <span class="muted">ehpavan</span> <span aria-hidden="true">↗</span></a><a href="https://x.com/eh_pavan" target="_blank" rel="noopener noreferrer">X <span class="muted">@eh_pavan</span> <span aria-hidden="true">↗</span></a><a href="https://hackerone.com/eh_pavan" target="_blank" rel="noopener noreferrer">HackerOne <span class="muted">eh_pavan</span> <span aria-hidden="true">↗</span></a><a href="https://bugcrowd.com/eh_pavan" target="_blank" rel="noopener noreferrer">Bugcrowd <span class="muted">eh_pavan</span> <span aria-hidden="true">↗</span></a><a href="https://app.intigriti.com/profile/ehpavan" target="_blank" rel="noopener noreferrer">Intigriti <span class="muted">ehpavan</span> <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div>
+      <p class="footer-label">Index</p>
+      <div class="footer-index">
+        <a href="/projects/">Work</a>
+        <a href="/blogs/">Blogs</a>
+        <a href="/about/">About</a>
+      </div>
+    </div>
+  </div>
+  <div class="shell footer-bottom">
+    <span>© 2026 Pavan</span>
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
+  <div class="footer-mark reveal" aria-hidden="true">eh_pavan</div>
+</footer>
+  
+<dialog class="command" data-command aria-label="Site search">
+  <div class="command-head">
+    <span class="command-label">Command</span>
+    <button class="command-close" type="button" data-command-close aria-label="Close search">Esc</button>
+  </div>
+  <label class="command-search">
+    <span aria-hidden="true">⌕</span>
+    <input type="search" placeholder="Search blogs, pages, links…" autocomplete="off" data-command-input aria-label="Search">
+  </label>
+  <div class="command-results" data-command-results role="listbox" aria-label="Results"></div>
+  <p class="command-hint"><span>↑↓ navigate</span><span>↵ open</span><span>esc close</span></p>
+</dialog>
+  <script src="/assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Disallow: /content/
+Disallow: /src/
+Disallow: /build.mjs
+Disallow: /new-post.mjs
+Disallow: /README.md
+Disallow: /MIGRATION.md
+Disallow: /package.json
+Disallow: /package-lock.json
 
 Sitemap: https://ehpavan.github.io/sitemap.xml
