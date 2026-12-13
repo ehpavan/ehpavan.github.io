@@ -97,4 +97,4 @@ The GitHub Action commits the generated files back to `main`; Pages serves the b
 
 ## Legacy links
 
-Old URLs like `/blogs/blog.html?file=...md` and direct `.md` links are redirected to the new clean URLs by `blogs/blog.html` and `404.html`.
+Old URLs like `/blogs/blog.html?file=...md` and direct `.md` links are redirected to the new clean URLs by `404.html`.

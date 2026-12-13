@@ -1198,28 +1198,6 @@ function notFoundPage() {
 </html>`;
 }
 
-function legacyRedirectPage() {
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Redirecting — Pavan (eh_pavan)</title>
-  <script>
-    (function () {
-      var map = ${JSON.stringify(LEGACY_POSTS)};
-      var file = new URLSearchParams(location.search).get("file") || "";
-      location.replace(map[file] || "/blogs/");
-    })();
-  </script>
-</head>
-<body>
-  <p>Redirecting to <a href="/blogs/">the blog</a>…</p>
-</body>
-</html>`;
-}
-
 /* ------------------------------------------------------------------ */
 /*  Feeds + data                                                       */
 /* ------------------------------------------------------------------ */
@@ -1361,8 +1339,6 @@ function build() {
   for (const post of posts) {
     write(`blogs/${post.slug}/index.html`, postPage(post, posts));
   }
-  write("blogs/blog.html", legacyRedirectPage());
-
   // Keep the original blog images available at their old /blogs/images/ URLs.
   const legacyImages = path.join("assets", "legacy-blog-images");
   if (fs.existsSync(legacyImages)) {
