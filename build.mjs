@@ -426,7 +426,7 @@ function layout({
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=20261213">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -446,7 +446,7 @@ function layout({
   <main id="main">${content}</main>
   ${footer()}
   ${commandPalette()}
-  <script src="/assets/js/site.js" defer></script>
+  <script src="/assets/js/site.js?v=20261213" defer></script>
 </body>
 </html>`;
 }
@@ -1121,7 +1121,7 @@ function notFoundPage() {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/css/site.css">
+  <link rel="stylesheet" href="/assets/css/site.css?v=20261213">
   <script>
     (function () {
       document.documentElement.classList.add("js");
